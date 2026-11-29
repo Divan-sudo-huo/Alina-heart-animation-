@@ -26,20 +26,34 @@ canvas {
 
 
 
-button {
+#startButton {
     z-index: 6;
     position: fixed;
-    bottom: 20px;
+    bottom: 28px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 10px 20px;
-    background: #000;
-    color: white;
-    border: 1px solid red;
-    border-radius: 8px;
-    font-family: monospace;
+    background: none;
+    border: none;
+    padding: 12px;
+    color: #ff3158;
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+    letter-spacing: 3px;
     cursor: pointer;
-    box-shadow: 0 0 10px red;
+    white-space: nowrap;
+    text-shadow: 0 0 5px #ff174d, 0 0 12px #ff174d, 0 0 25px #ff0033;
+    animation: startGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes startGlow {
+    from {
+        opacity: 0.65;
+        text-shadow: 0 0 5px #ff174d, 0 0 12px #ff174d;
+    }
+    to {
+        opacity: 1;
+        text-shadow: 0 0 8px #ff174d, 0 0 20px #ff174d, 0 0 35px #ff0033;
+    }
 }
 
 #creatorCredit {
@@ -71,9 +85,9 @@ button {
 
 <audio id="music" preload="auto" src="angel.mp3"></audio>
 <canvas id="canvas"></canvas>
-<button id="startButton" onclick="startMusicAnimation()">
-    Play from 0:26
-</button>
+<div id="startButton" onclick="startMusicAnimation()">
+    PRESS TO START ANIMATION
+</div>
 <div id="creatorCredit">
     <div>MADE BY DIVAN</div>
     <a href="https://github.com/Divan-sudo-huo"
@@ -419,25 +433,22 @@ function startMusicAnimation() {
 
     if (!music) return;
 
-    music.addEventListener("error", () => {
-        console.warn("Music is unavailable. Animation continues.");
-    }, { once: true });
+    const seekToStart = () => {
+        music.currentTime = 26;
+    };
 
     if (music.readyState >= 1) {
-        music.currentTime = 26;
-        music.play().catch(error => {
-            console.warn("Music could not play:", error);
-        });
+        seekToStart();
     } else {
-        music.addEventListener("loadedmetadata", () => {
-            music.currentTime = 26;
-            music.play().catch(error => {
-                console.warn("Music could not play:", error);
-            });
-        }, { once: true });
-
-        music.load();
+        music.addEventListener("loadedmetadata", seekToStart, {
+            once: true
+        });
     }
+
+    // Request playback immediately during the button tap.
+    music.play().catch(error => {
+        console.warn("Music could not play:", error);
+    });
 }
 
 // ===============================
