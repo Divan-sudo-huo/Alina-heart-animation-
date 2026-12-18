@@ -88,7 +88,9 @@
   </head>
 
   <body>
-    <audio id="music" preload="auto" src="angel.mp3"></audio>
+    <audio id="music" preload="auto" playsinline>
+      <source src="./angel.mp3" type="audio/mpeg" />
+    </audio>
     <canvas id="canvas"></canvas>
     <div id="startButton" onclick="startMusicAnimation()">
       PRESS TO START ANIMATION
@@ -347,31 +349,28 @@
       // ===============================
 
       const music = document.getElementById("music");
+      const startButton = document.getElementById("startButton");
       let animationRunning = false;
 
       function startMusicAnimation() {
-        if (!animationRunning) {
-          startAnimation();
-        }
-
         if (!music) return;
 
-        const seekToStart = () => {
-          music.currentTime = 26;
-        };
+        // Request sound before any animation work so mobile browsers recognize
+        // this tap as a user gesture.
+        music.muted = false;
+        music.volume = 1;
+        music.currentTime = 26;
 
-        if (music.readyState >= 1) {
-          seekToStart();
-        } else {
-          music.addEventListener("loadedmetadata", seekToStart, {
-            once: true,
+        music
+          .play()
+          .then(() => {
+            if (!animationRunning) startAnimation();
+            startButton.textContent = "MUSIC PLAYING";
+          })
+          .catch((error) => {
+            console.warn("Music could not play:", error);
+            startButton.textContent = "TAP AGAIN TO ENABLE SOUND";
           });
-        }
-
-        // Request playback immediately during the button tap.
-        music.play().catch((error) => {
-          console.warn("Music could not play:", error);
-        });
       }
 
       // ===============================
